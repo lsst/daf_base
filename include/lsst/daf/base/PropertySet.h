@@ -39,8 +39,6 @@
  * If "flat=true" is specified to the constructor, the PropertySet still takes
  * dotted paths but is not actually hierarchical in structure.  This is used to
  * support PropertyList.
- *
- * @ingroup daf_base
  */
 
 #include <memory>

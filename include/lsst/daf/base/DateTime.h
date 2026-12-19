@@ -26,7 +26,6 @@
 #define LSST_DAF_BASE_DATETIME_H
 
 /** @file
- * @ingroup daf_base
  *
  * @brief Interface for DateTime class
  *
@@ -37,8 +36,6 @@
 
 /** @class lsst::daf::base::DateTime
  * @brief Class for handling dates/times, including MJD, UTC, and TAI.
- *
- * @ingroup daf_base
  */
 
 #include <cstdint>

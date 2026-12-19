@@ -30,8 +30,6 @@
  * \date $Date$
  *
  * Contact: Kian-Tat Lim (ktl@slac.stanford.edu)
- *
- * \ingroup daf_base
  */
 
 #include <limits>
@@ -295,11 +293,6 @@ void DateTime::setNsecsFromMjd(double mjd, Timescale scale) {
 
 void DateTime::setNsecsFromJd(double jd, Timescale scale) { setNsecsFromMjd(jd - MJD_TO_JD, scale); }
 
-/**
- * @brief a function to convert epoch to internal nsecs
- * @param[in] epoch The Julian epoch year (e.g. 2000.0 for J2000)
- * @param[in] scale The time scale (TAI, TT or UTC)
- */
 void DateTime::setNsecsFromEpoch(double epoch, Timescale scale) {
     setNsecsFromMjd(365.25 * (epoch - 2000.0) + JD2000 - MJD_TO_JD, scale);
 }

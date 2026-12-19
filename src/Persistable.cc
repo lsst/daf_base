@@ -30,8 +30,6 @@
  * \date $Date$
  *
  * Contact: Kian-Tat Lim (ktl@slac.stanford.edu)
- *
- * \ingroup daf_base
  */
 
 #include "lsst/daf/base/Persistable.h"

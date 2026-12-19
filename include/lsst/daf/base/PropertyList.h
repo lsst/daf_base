@@ -40,8 +40,6 @@
  * as keys.  If a PropertySet or PropertyList is added as a value to a
  * PropertyList, the hierarchical pathnames are flattened into the resulting
  * PropertyList.
- *
- * @ingroup daf_base
  */
 
 #include <list>

@@ -26,7 +26,6 @@
 #define LSST_DAF_BASE_PERSISTABLE_H
 
 /** @file
- * @ingroup daf_base
  *
  * @brief Interface for Persistable base class
  *
@@ -43,8 +42,6 @@
  * class in a logical location.  It also provides a macro used to connect the
  * persistable class with its Formatter subclass and to delegate
  * @c boost::serialization persistence to that subclass.
- *
- * @ingroup daf_base
  */
 
 #include <memory>
