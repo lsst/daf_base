@@ -358,6 +358,37 @@ class DateTimeTestCase(lsst.utils.tests.TestCase):
                 ts.toPython()
         self.assertEqual(repr(ts), "DateTime()")
 
+    def testInvalidNsecs(self):
+        """The invalid value is invalid in all time scales."""
+        for scale in self.timeScales:
+            with self.subTest(scale=scale):
+                self.assertFalse(DateTime(DateTime.invalid_nsecs, scale).isValid())
+
+    def testNan(self):
+        for system in (DateTime.MJD, DateTime.JD, DateTime.EPOCH):
+            with self.subTest(system=system), self.assertRaises(pexExcept.DomainError):
+                DateTime(float("nan"), system, DateTime.TAI)
+
+    def testDateDoesNotExist(self):
+        for args in (
+            (2020, 0, 1, 0, 0, 0),
+            (2020, 13, 1, 0, 0, 0),
+            (2020, 2, 30, 0, 0, 0),
+            (2021, 2, 29, 0, 0, 0),
+            (2020, 1, 0, 0, 0, 0),
+            (2020, 1, 1, 24, 0, 0),
+            (2020, 1, 1, 0, 60, 0),
+            (2020, 1, 1, 0, 0, 61),
+        ):
+            with self.subTest(args=args):
+                with self.assertRaises(pexExcept.DomainError):
+                    DateTime(*args, DateTime.TAI)
+                with self.assertRaises(pexExcept.DomainError):
+                    DateTime("{:04d}-{:02d}-{:02d}T{:02d}:{:02d}:{:02d}".format(*args), DateTime.TAI)
+        # Leap days and leap seconds exist.
+        self.assertTrue(DateTime(2020, 2, 29, 23, 59, 59, DateTime.TAI).isValid())
+        self.assertTrue(DateTime("2016-12-31T23:59:60Z", DateTime.UTC).isValid())
+
     def testNegative(self):
         ts = DateTime("1969-03-01T00:00:32Z", DateTime.UTC)
         self.assertEqual(ts.toString(ts.UTC), '1969-03-01T00:00:32.000000000Z')

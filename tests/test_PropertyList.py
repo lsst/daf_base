@@ -677,6 +677,65 @@ class PropertyListTestCase(unittest.TestCase):
         self.assertEqual(apl["double"], 3.14)
         self.assertEqual(apl.valueCount(), 12)
 
+    def testCompareFloatArrays(self):
+        for cls in (dafBase.PropertySet, dafBase.PropertyList):
+            with self.subTest(cls=cls):
+                containers = []
+                for values in ([1.0, 2.0], [1.0, 3.0], [1.0, float("nan")], [1.0, float("nan")], [1.0], 1.0):
+                    container = cls()
+                    container["array"] = values
+                    containers.append(container)
+                a, b, nan1, nan2, short, scalar = containers
+                self.assertEqual(a, a)
+                self.assertNotEqual(a, b)
+                self.assertNotEqual(a, nan1)
+                self.assertEqual(nan1, nan2)
+                self.assertNotEqual(a, short)
+                self.assertNotEqual(nan1, scalar)
+                self.assertEqual(short, scalar)
+
+    def testUnsignedLongLong(self):
+        """Integers of 2^63 and more have a comment and can be pickled."""
+        value = 2**63 + 5
+        apl = dafBase.PropertyList()
+        apl.set("single", value, "a comment")
+        apl.set("array", [value, value + 1])
+        self.assertEqual(apl.typeOf("single"), dafBase.PropertyList.TYPE_UnsignedLongLong)
+        self.checkPickle(apl)
+        copy = pickle.loads(pickle.dumps(apl))
+        self.assertEqual(copy.getScalar("single"), value)
+        self.assertEqual(copy.getComment("single"), "a comment")
+        self.assertEqual(copy.getArray("array"), [value, value + 1])
+
+    def testCopyToOtherName(self):
+        """The comment is copied to the new name, and the old name can be
+        used later.
+        """
+        source = dafBase.PropertyList()
+        source.set("OLD", 1, "comment of OLD")
+        apl = dafBase.PropertyList()
+        apl.copy("NEW", source, "OLD")
+        self.assertEqual(apl.getComment("NEW"), "comment of OLD")
+        apl.set("OLD", 2, "other comment")
+        self.assertEqual(apl.getOrderedNames(), ["NEW", "OLD"])
+        self.assertEqual(apl.getComment("OLD"), "other comment")
+
+    def testSetPropertySetReplaces(self):
+        """A nested container replaces an earlier one with this name."""
+        apl = dafBase.PropertyList()
+        first = dafBase.PropertyList()
+        first.set("a", 1, "first")
+        first.set("b", 1)
+        apl.set("nested", first)
+        apl.set("nestedOther", 7)
+        second = dafBase.PropertyList()
+        second.set("a", 2, "second")
+        apl.set("nested", second)
+        self.assertEqual(apl.getArray("nested.a"), [2])
+        self.assertEqual(apl.getComment("nested.a"), "second")
+        self.assertEqual(apl.getOrderedNames(), ["nestedOther", "nested.a"])
+        self.assertEqual(first.getArray("a"), [1])
+
     def testCombineThrow(self):
         apl = dafBase.PropertyList()
         apl.set("int", 42)

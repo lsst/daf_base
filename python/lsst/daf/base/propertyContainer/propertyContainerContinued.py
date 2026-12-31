@@ -682,15 +682,15 @@ class PropertySet:
             if (self_typeOf := self.typeOf(name)) != other.typeOf(name):
                 return False
 
-            if (v1 := _propertyContainerGet(self, name, returnStyle=ReturnStyle.AUTO)) != \
-                    (v2 := _propertyContainerGet(other, name, returnStyle=ReturnStyle.AUTO)):
+            v1 = _propertyContainerGet(self, name, returnStyle=ReturnStyle.ARRAY)
+            v2 = _propertyContainerGet(other, name, returnStyle=ReturnStyle.ARRAY)
+            if v1 != v2:
                 # It is possible that we have floats that are NaN. When
                 # equating two PropertySets if there are fields with NaN
                 # these should equate equal.
-                if self_typeOf in (_TYPE_MAP["Float"], _TYPE_MAP["Double"]) \
-                        and math.isnan(v1) and math.isnan(v2):
-                    pass
-                else:
+                if self_typeOf not in (_TYPE_MAP["Float"], _TYPE_MAP["Double"]) or len(v1) != len(v2):
+                    return False
+                if not all(x1 == x2 or (math.isnan(x1) and math.isnan(x2)) for x1, x2 in zip(v1, v2)):
                     return False
 
         return True
