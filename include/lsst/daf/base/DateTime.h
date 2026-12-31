@@ -96,7 +96,8 @@ public:
      * @param[in] date  specified date
      * @param[in] system  time system of input (JD, MJD, or [Julian] EPOCH)
      * @param[in] scale  time scale of input (TAI, TT or UTC, default TAI).
-     * @throw lsst.pex.exceptions.DomainError if scale is UTC and the date is before 1961-01-01
+     * @throw lsst.pex.exceptions.DomainError if the date is NaN or too far from 1970, or if scale is UTC
+     * and the date is before 1961-01-01
      */
     explicit DateTime(double date, DateSystem system = MJD, Timescale scale = TAI);
 
@@ -110,7 +111,7 @@ public:
      * @param[in] min  minute (0 to 59)
      * @param[in] sec  integer seconds (0 to 60)
      * @param[in] scale  time scale of input (TAI, TT or UTC, default TAI).
-     * @throw lsst.pex.exceptions.DomainError if `year` is < 1902 or > 2261,
+     * @throw lsst.pex.exceptions.DomainError if `year` is < 1902 or > 2261, if the date does not exist,
      * or if `scale` is UTC and the date is before 1961-01-01 (the start of the leap second table)
      */
     DateTime(int year, int month, int day, int hr, int min, int sec, Timescale scale = TAI);

@@ -35,6 +35,7 @@
  */
 
 #include <limits>
+#include <chrono>
 #include <cmath>
 #include <vector>
 #include <regex>
@@ -208,6 +209,9 @@ NsType taiToUtc(NsType nsecs) {
  * @return Number of nanoseconds since the epoch in TAI
  */
 long long nsecAnyToTai(long long nsecs, dafBase::DateTime::Timescale scale) {
+    if (nsecs == dafBase::DateTime::invalid_nsecs) {
+        return nsecs;
+    }
     switch (scale) {
         case dafBase::DateTime::TAI:
             return nsecs;
@@ -282,6 +286,9 @@ namespace daf {
 namespace base {
 
 void DateTime::setNsecsFromMjd(double mjd, Timescale scale) {
+    if (std::isnan(mjd)) {
+        throw LSST_EXCEPT(lsst::pex::exceptions::DomainError, "Date is NaN");
+    }
     if (mjd > EPOCH_IN_MJD + MAX_DAYS) {
         throw LSST_EXCEPT(lsst::pex::exceptions::DomainError,
                           (boost::format("MJD too far in the future: %1%") % mjd).str());
@@ -332,6 +339,18 @@ DateTime::DateTime(int year, int month, int day, int hr, int min, int sec, Times
         throw LSST_EXCEPT(
                 lsst::pex::exceptions::DomainError,
                 (boost::format("Year = %d out of range [%04d, %04d]") % year % minYear % maxYear).str());
+    }
+
+    // timegm would accept values outside of these ranges, and move the date.
+    // A leap second has sec = 60.
+    if (month < 1 || month > 12 || day < 1 || day > 31 || hr < 0 || hr > 23 || min < 0 || min > 59 ||
+        sec < 0 || sec > 60 ||
+        !std::chrono::year_month_day(std::chrono::year(year), std::chrono::month(month), std::chrono::day(day))
+                 .ok()) {
+        throw LSST_EXCEPT(lsst::pex::exceptions::DomainError,
+                          (boost::format("Invalid date: %04d-%02d-%02dT%02d:%02d:%02d") % year % month % day %
+                           hr % min % sec)
+                                  .str());
     }
 
     struct tm tm;
