@@ -72,6 +72,7 @@ void wrapPropertyList(lsst::cpputils::python::WrapperCollection &wrappers) {
         declareAccessors<int>(cls, "Int");
         declareAccessors<long>(cls, "Long");
         declareAccessors<long long>(cls, "LongLong");
+        declareAccessors<unsigned long long>(cls, "UnsignedLongLong");
         declareAccessors<float>(cls, "Float");
         declareAccessors<double>(cls, "Double");
         declareAccessors<std::nullptr_t>(cls, "Undef");

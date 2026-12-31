@@ -693,6 +693,18 @@ class PropertyListTestCase(unittest.TestCase):
                 self.assertNotEqual(a, short)
                 self.assertNotEqual(nan1, scalar)
                 self.assertEqual(short, scalar)
+    def testUnsignedLongLong(self):
+        """Integers of 2^63 and more have a comment and can be pickled."""
+        value = 2**63 + 5
+        apl = dafBase.PropertyList()
+        apl.set("single", value, "a comment")
+        apl.set("array", [value, value + 1])
+        self.assertEqual(apl.typeOf("single"), dafBase.PropertyList.TYPE_UnsignedLongLong)
+        self.checkPickle(apl)
+        copy = pickle.loads(pickle.dumps(apl))
+        self.assertEqual(copy.getScalar("single"), value)
+        self.assertEqual(copy.getComment("single"), "a comment")
+        self.assertEqual(copy.getArray("array"), [value, value + 1])
 
     def testCombineThrow(self):
         apl = dafBase.PropertyList()
