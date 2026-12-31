@@ -677,6 +677,23 @@ class PropertyListTestCase(unittest.TestCase):
         self.assertEqual(apl["double"], 3.14)
         self.assertEqual(apl.valueCount(), 12)
 
+    def testCompareFloatArrays(self):
+        for cls in (dafBase.PropertySet, dafBase.PropertyList):
+            with self.subTest(cls=cls):
+                containers = []
+                for values in ([1.0, 2.0], [1.0, 3.0], [1.0, float("nan")], [1.0, float("nan")], [1.0], 1.0):
+                    container = cls()
+                    container["array"] = values
+                    containers.append(container)
+                a, b, nan1, nan2, short, scalar = containers
+                self.assertEqual(a, a)
+                self.assertNotEqual(a, b)
+                self.assertNotEqual(a, nan1)
+                self.assertEqual(nan1, nan2)
+                self.assertNotEqual(a, short)
+                self.assertNotEqual(nan1, scalar)
+                self.assertEqual(short, scalar)
+
     def testCombineThrow(self):
         apl = dafBase.PropertyList()
         apl.set("int", 42)
