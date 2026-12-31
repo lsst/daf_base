@@ -117,6 +117,14 @@ void PropertyList::set(std::string const& name, T const& value) {
 
 void PropertyList::set(std::string const& name, std::shared_ptr<PropertySet> const& value) {
     auto pl = std::dynamic_pointer_cast<PropertyList, PropertySet>(value);
+    // The entries of the value are stored under names that start with
+    // "name.", and are appended to entries that exist.
+    std::string const prefix = name + ".";
+    for (auto const& existing : getOrderedNames()) {
+        if (existing.starts_with(prefix)) {
+            remove(existing);
+        }
+    }
     PropertySet::set(name, value);
     _comments.erase(name);
     _order.remove(name);
@@ -189,7 +197,7 @@ void PropertyList::copy(std::string const& dest, PropertySet const & source, std
     PropertySet::copy(dest, source, name, asScalar);
     auto const * pl = dynamic_cast<PropertyList const *>(&source);
     if (pl) {
-        _comments[name] = pl->_comments.find(name)->second;
+        _comments[dest] = pl->_comments.find(name)->second;
     }
 }
 
